@@ -1,0 +1,13 @@
+{
+  "name": "越南闖關&推薦&交友",
+  "short_name": "VN旅遊",
+  "description": "越南旅行闖關遊戲 + 推薦會員 + 越華交友",
+  "categories": ["travel", "education"],
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#e74c3c",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "120x120", "type": "image/svg+xml" }
+  ]
+}

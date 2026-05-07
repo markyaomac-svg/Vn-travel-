@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#e74c3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script src="https://app.lemonsqueezy.com/js/lemon.js" defer></script>
+<title>越南旅遊</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#1a1a2e;color:#eee;min-height:100dvh;overflow-x:hidden}
+a{color:#f1c40f;text-decoration:none}
+#app{max-width:480px;margin:0 auto;padding:0 0 80px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#16213e,#0f3460);position:sticky;top:0;z-index:100}
+header h1{font-size:18px;font-weight:700;color:#f1c40f}
+header .badge{background:#e74c3c;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px}
+.page{display:none;padding:16px;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.hero{text-align:center;padding:40px 20px 20px}
+.hero .flag{margin:0 auto 16px;width:80px;height:80px;background:linear-gradient(135deg,#da251d 50%,#ffda44 50%);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.hero h2{font-size:24px;font-weight:700;margin-bottom:8px}
+.hero p{font-size:14px;color:#999;margin-bottom:24px}
+.stats{display:flex;justify-content:center;gap:24px;margin-bottom:24px;font-size:13px;color:#aaa}
+.stats span strong{display:block;font-size:20px;color:#f1c40f}
+.level-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+@media(max-width:360px){.level-grid{grid-template-columns:1fr}}
+.level-card{background:linear-gradient(145deg,#16213e,#1a1a3e);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:all .2s;border:1px solid #2a2a5e;position:relative;overflow:hidden}
+.level-card:hover{transform:translateY(-2px);border-color:#e74c3c}
+.level-card.locked{opacity:.45;cursor:not-allowed}
+.level-card.completed{background:linear-gradient(145deg,#1a3e1a,#16213e);border-color:#27ae60}
+.level-card.completed::after{content:"✓";position:absolute;top:6px;right:8px;font-size:14px;color:#2ecc71;font-weight:700}
+.level-card .icon{font-size:32px;margin-bottom:6px}
+.level-card .name{font-size:13px;font-weight:600}
+.level-card .desc{font-size:11px;color:#888;margin-top:4px}
+.level-card .lock-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;opacity:.6}
+.question-card{background:linear-gradient(145deg,#16213e,#1a1a3e);border-radius:16px;padding:24px;margin-bottom:16px;border:1px solid #2a2a5e}
+.question-card h3{font-size:16px;font-weight:600;margin-bottom:16px;line-height:1.5}
+.question-card .hint{font-size:12px;color:#888;margin-bottom:16px;padding:8px 12px;background:#0a0a1e;border-radius:8px;border-left:3px solid #f1c40f}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.option{border:1px solid #2a2a5e;border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .2s;background:#1a1a3e;font-size:14px}
+.option:hover{border-color:#f1c40f}
+.option.selected{border-color:#f1c40f;background:#2a2a4e}
+.option.correct{border-color:#27ae60;background:#1a3e2a}
+.option.wrong{border-color:#e74c3c;background:#3e1a1a}
+.option.disabled{pointer-events:none;opacity:.7}
+.feedback{border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;line-height:1.5}
+.feedback.good{background:#1a3e2a;border:1px solid #27ae60}
+.feedback.bad{background:#3e1a1a;border:1px solid #e74c3c}
+.feedback .tip{color:#f1c40f;font-weight:600;margin-top:8px;display:block}
+.btn{display:inline-block;padding:12px 24px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;text-align:center}
+.btn-primary{background:#e74c3c;color:#fff}
+.btn-primary:hover{background:#c0392b}
+.btn-secondary{background:#2a2a5e;color:#eee;margin-right:8px}
+.btn-secondary:hover{background:#3a3a7e}
+.btn-gold{background:linear-gradient(135deg,#f1c40f,#e67e22);color:#1a1a2e}
+.btn-gold:hover{background:linear-gradient(135deg,#e67e22,#d35400)}
+.btn-green{background:linear-gradient(135deg,#27ae60,#2ecc71);color:#fff}
+.btn-green:hover{background:linear-gradient(135deg,#1e8449,#27ae60)}
+.btn-success{background:#27ae60;color:#fff}
+.btn-full{width:100%}
+.btn-ghost{background:transparent;color:#999;border:1px solid #333}
+.result-screen{text-align:center;padding:40px 20px}
+.result-screen .big-icon{font-size:64px;margin-bottom:16px}
+.result-screen h2{font-size:22px;margin-bottom:8px}
+.result-screen p{color:#999;margin-bottom:20px}
+.score-ring{width:120px;height:120px;border-radius:50%;border:6px solid #2a2a5e;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;font-weight:700}
+.score-ring.good{border-color:#27ae60}
+.score-ring.ok{border-color:#f1c40f}
+.score-ring.bad{border-color:#e74c3c}
+.progress-bar{height:4px;background:#2a2a5e;border-radius:2px;margin-bottom:20px;overflow:hidden}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,#e74c3c,#f1c40f);transition:width .4s ease;border-radius:2px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0f0f2a;border-top:1px solid #2a2a5e;z-index:100;max-width:480px;margin:0 auto}
+.nav-item{flex:1;text-align:center;padding:8px 4px;cursor:pointer;transition:all .2s;font-size:10px;color:#666}
+.nav-item .nav-icon{font-size:20px;display:block;margin-bottom:2px}
+.nav-item.active{color:#f1c40f}
+/* paywall */
+.paywall-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:999;padding:20px}
+.paywall-box{max-width:380px;width:100%;background:linear-gradient(145deg,#16213e,#1a1a3e);border-radius:20px;padding:30px 24px;text-align:center;border:1px solid #2a2a5e}
+.paywall-box .lock-big{font-size:48px;margin-bottom:12px}
+.paywall-box h2{font-size:20px;margin-bottom:8px}
+.paywall-box .price{font-size:36px;font-weight:700;color:#f1c40f;margin:12px 0}
+.paywall-box .price small{font-size:14px;font-weight:400;color:#888}
+.paywall-box .perks{text-align:left;margin:16px 0}
+.paywall-box .perks div{padding:8px 0;font-size:13px;border-bottom:1px solid #2a2a5e}
+.paywall-box .perks div:last-child{border-bottom:none}
+.paywall-box .perks .check{color:#2ecc71;font-weight:700}
+.paywall-box .footnote{color:#666;font-size:11px;margin-top:12px}
+.paywall-box .footnote a{color:#f1c40f}
+.mt-8{margin-top:8px}.text-center{text-align:center}.text-muted{color:#888;font-size:12px}
+/* recs page */
+.recs-hero{text-align:center;padding:30px 20px}
+.recs-hero .icon-big{font-size:48px;margin-bottom:12px}
+.recs-hero h2{font-size:20px;margin-bottom:8px}
+.recs-hero p{font-size:13px;color:#999;margin-bottom:20px}
+.member-benefits{background:linear-gradient(145deg,#16213e,#1a1a3e);border-radius:14px;padding:20px;margin-bottom:16px;border:1px solid #f1c40f}
+.member-benefits h3{font-size:15px;color:#f1c40f;margin-bottom:10px}
+.member-benefits .item{padding:6px 0;font-size:13px;border-bottom:1px solid #2a2a5e}
+.member-benefits .item:last-child{border-bottom:none}
+.member-benefits .check{color:#2ecc71;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>&#x1F1FB;&#x1F1F3; 越南旅遊</h1>
+    <span class="badge" id="headerScore">0 XP</span>
+  </header>
+
+  <!-- PAYWALL -->
+  <div id="paywall" class="paywall-overlay">
+    <div class="paywall-box">
+      <div class="lock-big">&#x1F512;</div>
+      <h2>解鎖越南行前訓練</h2>
+      <p style="font-size:13px;color:#999;margin-bottom:4px">33題實戰問答 &#x2022; 7大關卡 &#x2022; 越旅行前必備</p>
+      <div class="price">$5 <small>USD 一次性</small></div>
+      <div class="perks">
+        <div><span class="check">&#x2713;</span> 7關闖關問答（33題）</div>
+        <div><span class="check">&#x2713;</span> 積分系統 + 進度儲存</div>
+        <div><span class="check">&#x2713;</span> 離線遊玩（PWA）</div>
+        <div><span class="check">&#x2713;</span> &#x1F51C; FB社團討論</div>
+      </div>
+      <button class="btn btn-gold btn-full" id="buyEntryBtn" onclick="buyEntry()">&#x1F3B0; $5 USD 解鎖闖關</button>
+      <div class="footnote">
+        <span id="demoMode" style="color:#e74c3c;cursor:pointer" onclick="unlockGame()">&#x1F4A1; 預覽模式（點此跳過）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div id="pageHome" class="page active">
+    <div class="hero">
+      <div class="flag">&#x1F1FB;&#x1F1F3;</div>
+      <h2>越南旅行闖關</h2>
+      <p>邊玩邊學，讓你第一次去越南就像老司機</p>
+      <div style="text-align:center;margin-bottom:16px">
+        <a href="https://www.facebook.com/share/g/1EVKPXbaaZ/" target="_blank" rel="noopener" style="display:inline-block;background:#1877f2;color:#fff;padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none">&#x1F4E2; 加入FB社團</a>
+        <p style="font-size:11px;color:#666;margin-top:4px">討論越南旅遊、最新資訊</p>
+      </div>
+      <div class="stats">
+        <span>通過 <strong id="totalCompleted">0</strong>/7</span>
+        <span>積分 <strong id="homeScore">0</strong></span>
+      </div>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <div id="homeMemberBanner" style="display:none;background:linear-gradient(135deg,#2a1a00,#3e2a00);border:1px solid #f1c40f;border-radius:12px;padding:12px 16px;margin-bottom:12px;text-align:center;cursor:pointer" onclick="buyVIP()">
+      <strong style="color:#f1c40f">&#x1F3C6; 成為會員 $25 USD</strong>
+      <span style="font-size:12px;color:#ccc;display:block;margin-top:2px">解鎖完整推薦、補充地點、旅遊知識庫</span>
+    </div>
+    <button class="btn btn-ghost btn-full mt-8" onclick="resetProgress()">&#x1F504; 重置進度</button>
+  </div>
+
+  <!-- GAME -->
+  <div id="pageGame" class="page">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <button class="btn btn-secondary" onclick="backToHome()" style="padding:6px 10px;font-size:12px">&larr; 返回</button>
+      <span id="gameTitle" style="font-size:14px;font-weight:600;flex:1">關卡</span>
+      <span id="gameQuestionIdx" style="font-size:12px;color:#888">1/5</span>
+    </div>
+    <div style="text-align:right;margin-bottom:8px">
+      <a href="https://www.facebook.com/share/g/1EVKPXbaaZ/" target="_blank" rel="noopener" style="color:#1877f2;font-size:11px;text-decoration:none">&#x1F4E2; FB社團</a>
+    </div>
+    <div class="progress-bar"><div class="fill" id="gameProgress" style="width:0%"></div></div>
+    <div id="gameContent"></div>
+    <div id="gameVIPBanner" style="display:none;margin-top:16px;padding:12px;background:linear-gradient(135deg,#2a1a00,#3e2a00);border:1px solid #f1c40f;border-radius:12px;text-align:center">
+      <p style="font-size:12px;color:#ccc;margin-bottom:8px">&#x1F4CD; 想要更多推薦？</p>
+      <button class="btn btn-green btn-full" onclick="buyVIP()">&#x2728; $25 USD 加入會員</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="pageResult" class="page">
+    <div class="result-screen" id="resultContent"></div>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <div id="pageRecs" class="page">
+    <div class="recs-hero">
+      <div class="icon-big">&#x1F4CD;</div>
+      <h2>越南旅遊推薦</h2>
+      <p>餐廳、咖啡、SPA、住宿、景點精選</p>
+    </div>
+    <div class="member-benefits" id="memberBenefits">
+      <h3>&#x2728; 推薦會員專屬</h3>
+      <div class="item"><span class="check">&#x2713;</span> 在地美食餐廳推薦</div>
+      <div class="item"><span class="check">&#x2713;</span> 咖啡廳、SPA、住宿精選</div>
+      <div class="item"><span class="check">&#x2713;</span> 自行補充推薦地點</div>
+      <div class="item"><span class="check">&#x2713;</span> 越南知識庫（簽證/越語/禮儀）</div>
+      <div class="item"><span class="check">&#x2713;</span> 最新資訊通知</div>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="buyVIP()">&#x1F3B0; $25 USD 加入會員</button>
+    <div style="text-align:center;margin:16px 0">
+      <a href="https://www.facebook.com/share/g/1EVKPXbaaZ/" target="_blank" rel="noopener" style="display:inline-block;background:#1877f2;color:#fff;padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none">&#x1F4E2; 加入FB社團討論</a>
+    </div>
+  </div>
+
+  <!-- MATCHMAKING -->
+  <div id="pageDating" class="page">
+    <div class="recs-hero">
+      <div class="icon-big">&#x1F91D;</div>
+      <h2>交友</h2>
+      <p>跨國交友、越華配對</p>
+    </div>
+    <div class="member-benefits">
+      <h3>&#x2728; 交友會員專屬</h3>
+      <div class="item"><span class="check">&#x2713;</span> 越華配對推薦</div>
+      <div class="item"><span class="check">&#x2713;</span> 深度AI面試配對</div>
+      <div class="item"><span class="check">&#x2713;</span> 安全驗證機制</div>
+    </div>
+    <button class="btn btn-gold btn-full" onclick="buyDating()">&#x1F3B0; $60 USD 加入交友</button>
+    <div style="text-align:center;margin:16px 0">
+      <a href="https://www.facebook.com/share/g/1EVKPXbaaZ/" target="_blank" rel="noopener" style="display:inline-block;background:#1877f2;color:#fff;padding:8px 20px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none">&#x1F4E2; 加入FB社團討論</a>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-page="home" onclick="showPage('home')"><span class="nav-icon">&#x1F3E0;</span>首頁</div>
+    <div class="nav-item" data-page="recs" onclick="showPage('recs')"><span class="nav-icon">&#x1F4CD;</span>推薦</div>
+    <div class="nav-item" data-page="dating" onclick="showPage('dating')"><span class="nav-icon">&#x1F91D;</span>交友</div>
+  </nav>
+</div>
+</body>
+</html>
+<script>
+// ===== DATA =====
+const LEVELS = [
+  {id:"entry", icon:"\u{1F9C2}", name:"出入境流程", desc:"簽證、換錢、搭車到飯店",
+   questions:[
+     {q:"越南對台灣護照的簽證政策是？",opts:["免簽證","需事先辦簽證或E-visa","落地簽證","不需任何證件"],correct:1,hint:"台灣護照去越南需要簽證，可辦電子簽證",tip:"建議出發前2週辦好E-visa"},
+     {q:"到越南後第一件該做的事？",opts:["直接去飯店","換錢+買SIM卡+叫車","先去逛景點","去超市"],correct:1,hint:"下機順序：換錢->買SIM卡->叫Grab",tip:"機場匯率差，換夠坐車吃飯就好"},
+     {q:"入境可攜帶多少美金？",opts:["無限制","超過5,000 USD需申報","超過1,000 USD需申報","不能帶美金"],correct:1,hint:"超過5,000美元需向海關申報",tip:"帶少量美金+信用卡，大額用ATM"},
+     {q:"機場到市區最推薦？",opts:["計程車跳表","Grab叫車","公車","飯店接駁"],correct:1,hint:"Grab價格透明不用議價",tip:"新山一到市中心約80-120K VND"},
+     {q:"入住飯店後要做什麼？",opts:["不用做任何事","由飯店申報暫住登記","自己去公安局","通知領事館"],correct:1,hint:"越南規定24小時內申報暫住登記",tip:"正規飯店會自動處理，Airbnb記得主動問"}
+   ]},
+  {id:"food", icon:"\u{1F35C}", name:"越南美食", desc:"河粉、咖啡、路邊攤",
+   questions:[
+     {q:"越南最經典的早餐？",opts:["B\u00e1nh m\u00ec","Ph\u1edf","C\u01a1m t\u1ea5m","B\u00fan ch\u1ea3"],correct:0,hint:"B\u00e1nh m\u00ec才是街頭早餐之王",tip:"15-30K VND，路邊攤最好吃"},
+     {q:"路邊攤吃飯要注意？",opts:["很貴要殺價","找當地人多的小攤","只能吃連鎖","不要吃路邊攤"],correct:1,hint:"當地人多=新鮮好吃",tip:"帶濕紙巾，越南路邊攤不一定提供"},
+     {q:"越南咖啡特色？",opts:["加很多牛奶","用煉乳","用奶油","加鹽"],correct:1,hint:"C\u00e0 ph\u00ea s\u1eefa \u0111\u00e1用深焙咖啡+煉乳+冰",tip:"怕甜點C\u00e0 ph\u00ea \u0111en（黑咖啡）"},
+     {q:"當地名產必買？",opts:["腰果、咖啡豆、斗笠","名牌包","3C產品","鑽石"],correct:0,hint:"腰果和咖啡是越南特產",tip:"超市買比觀光區便宜"},
+     {q:"越南路邊攤衛生？",opts:["完全不吃","選人多的攤位","只吃連鎖","自己煮"],correct:1,hint:"當地人多的攤=高周轉=新鮮",tip:"帶濕紙巾和腸胃藥預防"}
+   ]},
+  {id:"cloth", icon:"\u{1F455}", name:"穿著準備", desc:"天氣、寺廟規矩、防曬",
+   questions:[
+     {q:"越南全年氣溫？",opts:["10-20\u00b0C","25-35\u00b0C","5-15\u00b0C","0-10\u00b0C"],correct:1,hint:"越南屬熱帶氣候，全年高溫",tip:"薄棉麻、防曬外套必帶，冷氣房也穿得到"},
+     {q:"進寺廟的服裝要求？",opts:["無限制","長褲+遮肩+脫鞋","穿正式西裝","穿泳裝"],correct:1,hint:"越南寺廟很注重端裝",tip:"隨身帶薄外套或絲巾，進廟時披上"},
+     {q:"防曬必備？",opts:["防曬乳+太陽眼鏡+帽","不需要","撐傘就好","躲在室內"],correct:0,hint:"越南紫外線很強",tip:"越南藥妝店也能買到防曬乳（越南製便宜）"},
+     {q:"Áo Dài是什麼？",opts:["越南料理","越南傳統服裝","越南樂器","越南節日"],correct:1,hint:"奧黛是越南國服",tip:"路邊照相館可租來拍照（200-500K VND）"},
+     {q:"去越南要不要帶外套？",opts:["不用，太熱了","要，冷氣超強","只帶厚外套","帶羽絨衣"],correct:1,hint:"越南餐廳/百貨公司冷氣像不用錢",tip:"薄的連帽防曬外套最實用"}
+   ]},
+  {id:"stay", icon:"\u{1F3E8}", name:"住宿選擇", desc:"訂房、區域、暫住登記",
+   questions:[
+     {q:"第一次去越南住哪裡？",opts:["胡志明第一郡","工業區","機場附近","偏遠郊區"],correct:0,hint:"第一郡是觀光核心區",tip:"河內選還劍湖區，峴港選美溪海灘"},
+     {q:"越南住宿CP值？",opts:["很高，800-1500台幣住3-4星","很貴","和台灣差不多","便宜但危險"],correct:0,hint:"越南住宿是全球CP值最高之一",tip:"挑評價4星以上+有早餐的"},
+     {q:"訂房要注意什麼？",opts:["只看價格","確認有暫住登記服務","只看照片","訂最便宜的"],correct:1,hint:"正規飯店會自動辦暫住登記",tip:"Agoda/Booking比價，看最新評論"},
+     {q:"Guesthouse可以住嗎？",opts:["不能，不安全","可以，很多不錯","只住五星","只能住連鎖"],correct:1,hint:"越南特色住宿也很好",tip:"看評價時注意暫住登記是否協助辦理"},
+     {q:"住宿預算建議？",opts:["NT$500以下","NT$800-1500","NT$3000以上","越貴越好"],correct:1,hint:"中價位CP值最高",tip:"越南3-4星約台幣1000-1500，含早餐"}
+   ]},
+  {id:"transport", icon:"\u{1F697}", name:"交通方式", desc:"叫車、過馬路、長途移動",
+   questions:[
+     {q:"市區叫車推薦？",opts:["路邊攔計程車","Grab","租機車自己騎","公車"],correct:1,hint:"Grab在越南最方便",tip:"綁信用卡或付現皆可，尖峰選摩托車"},
+     {q:"過馬路的秘訣？",opts:["衝過去","穩定速度慢慢走","停下來等車讓","跑給車追"],correct:1,hint:"穩定步速，車會自動閃你",tip:"別突然停或後退！這是最危險的"},
+     {q:"胡志明到河內怎麼去？",opts:["開車","國內飛機（約2hr）","騎機車","走路"],correct:1,hint:"南北距離1,600公里",tip:"Vietjet/Vietnam Airlines單程500K VND起"},
+     {q:"Sleep Bus要注意？",opts:["脫鞋+塑膠袋+帶外套","穿鞋上車","帶枕頭","不能吃東西"],correct:0,hint:"越南特有臥鋪巴士",tip:"選下層較穩，車上冷氣強帶外套"},
+     {q:"租機車自助行？",opts:["可以，很安全","不建議新手","比台灣簡單","完全不行"],correct:1,hint:"越南交通混亂，沒經驗不建議",tip:"市區Grab摩托車更方便，長途包車"}
+   ]},
+  {id:"fun", icon:"\u{1F3AF}", name:"景點育樂", desc:"必去景點、按摩、夜生活",
+   questions:[
+     {q:"胡志明必去景點？",opts:["戰爭博物館+聖母院+郵政局","海灘","賭場","遊樂園"],correct:0,hint:"經典一日遊路線",tip:"門票15-40K VND，晚上B\u00f9i Vi\u1ec7n步行街"},
+     {q:"越南按摩推薦？",opts:["超推薦，便宜又專業","不推，很黑","太貴了","不安全"],correct:0,hint:"60分鐘全身按摩約200-400K VND",tip:"Golden Lotus或Miu Miu連鎖店最安全"},
+     {q:"晚上有什麼好玩？",opts:["范五老街B\u00f9i Vi\u1ec7n","早睡","去超市","KTV"],correct:0,hint:"胡志明最有名夜生活",tip:"河內去Ta Hi\u1ec7n啤酒街"},
+     {q:"必買紀念品？",opts:["咖啡、腰果、漆器、斗笠","名牌包","3C產品","香水"],correct:0,hint:"越南特產伴手禮",tip:"超市比觀光區便宜20-30%"},
+     {q:"越南景點門票貴嗎？",opts:["很貴","便宜，大多15-100K VND","免費","比台灣貴"],correct:1,hint:"越南景點門票便宜",tip:"有些景點分越南人和外國人票價"}
+   ]},
+  {id:"emergency", icon:"\u{1F48A}", name:"應急須知", desc:"打電話、網路、就醫、安全",
+   questions:[
+     {q:"打電話回台灣怎麼撥？",opts:["+886+手機去0","直接撥09XX","+886+09XX","用市話"],correct:0,hint:"國際冠碼+台灣國碼886",tip:"建議裝Zalo，有網路免費打"},
+     {q:"越南用什麼通訊軟體？",opts:["Zalo、Facebook Messenger","WhatsApp","WeChat","LINE"],correct:0,hint:"Zalo是越南的LINE",tip:"來越南前先裝好Zalo"},
+     {q:"生病去哪看？",opts:["國際醫院（FV Hospital）","路邊藥局","公立醫院","自己吃藥"],correct:0,hint:"越南國際醫院有水準",tip:"買旅遊保險！FV Hospital看診約USD 50-100"},
+     {q:"越南插頭和電壓？",opts:["兩腳扁型220V（同台灣）","三腳型","110V同台灣","圓型插頭"],correct:0,hint:"越南220V/50Hz",tip:"吹風機等110V電器需變壓器"},
+     {q:"安全注意事項？",opts:["手機別拿路邊滑、防搶","很安全不用擔心","晚上到處走","錢隨便放"],correct:0,hint:"越南搶案以手機為目標",tip:"背包背前面、過馬路收手機"}
+   ]}
+];
+
+let state = JSON.parse(localStorage.getItem("vnTravelGame") || "{}");
+function saveState(){localStorage.setItem("vnTravelGame",JSON.stringify(state))}
+if(!state.levels){
+  state.levels = {}; state.score = 0; state.gameUnlocked = false;
+  LEVELS.forEach(l=>{state.levels[l.id]={completed:false,score:0}});
+  saveState();
+}
+if(state.gameUnlocked===undefined){state.gameUnlocked=false;saveState()}
+
+// ===== LEMONSQUEEZY CHECKOUT =====
+const LEMON_ENTRY = "https://markyaomac.lemonsqueezy.com/checkout/buy/c588f32a-f965-42e5-b3d2-24401bbf3786";
+const LEMON_VIP = "https://markyaomac.lemonsqueezy.com/checkout/buy/b8faad5f-4c35-4f15-bdc1-47020f282a5a";
+const LEMON_DATING = "https://markyaomac.lemonsqueezy.com/checkout/buy/58a18f91-6840-4759-9c31-d9634ed253fb";
+
+function buyEntry(){
+  if(window.LemonSqueezy){
+    LemonSqueezy.Url.Open(LEMON_ENTRY);
+  } else {
+    window.open(LEMON_ENTRY, "_blank");
+  }
+}
+
+function buyDating(){
+  if(window.LemonSqueezy){
+    LemonSqueezy.Url.Open(LEMON_DATING);
+  } else {
+    window.open(LEMON_DATING, "_blank");
+  }
+}
+
+function buyVIP(){
+  if(window.LemonSqueezy){
+    LemonSqueezy.Url.Open(LEMON_VIP);
+  } else {
+    window.open(LEMON_VIP, "_blank");
+  }
+}
+
+// Demo mode
+function unlockGame(){
+  state.gameUnlocked = true; saveState();
+  document.getElementById("paywall").style.display = "none";
+  renderLevels();
+}
+
+// ===== RENDER =====
+function renderAll(){
+  renderLevels();
+}
+
+function renderLevels(){
+  const grid = document.getElementById("levelGrid");
+  const done = LEVELS.filter(l=>state.levels[l.id]?.completed).length;
+  document.getElementById("totalCompleted").textContent = done;
+  document.getElementById("homeScore").textContent = state.score;
+  document.getElementById("headerScore").textContent = state.score+" XP";
+  // Show member banner if game is unlocked (user already paid $150)
+  document.getElementById("homeMemberBanner").style.display = state.gameUnlocked ? "block" : "none";
+  // Show VIP banner in game page
+  document.getElementById("gameVIPBanner").style.display = state.gameUnlocked ? "block" : "none";
+  let allPrev = true;
+  grid.innerHTML = LEVELS.map((l,i)=>{
+    const s = state.levels[l.id];
+    const isDone = s?.completed;
+    const unlocked = allPrev;
+    if(!isDone) allPrev = false;
+    const cls = isDone ? "level-card completed" : (unlocked ? "level-card" : "level-card locked");
+    return '<div class="'+cls+'" onclick="'+(unlocked?"startLevel('"+l.id+"')":'""')+'">'+
+      '<div class="icon">'+l.icon+'</div>'+
+      '<div class="name">'+l.name+'</div>'+
+      '<div class="desc">'+(isDone?'\u2705 '+s.score+'/'+l.questions.length:l.desc)+'</div>'+
+      (!unlocked?'<div class="lock-icon">\u{1F512}</div>':'')+'</div>';
+  }).join("");
+}
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page"+(name.charAt(0).toUpperCase()+name.slice(1))).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  const nav = document.querySelector('.nav-item[data-page="'+name+'"]');
+  if(nav) nav.classList.add("active");
+  if(name==="home") renderLevels();
+}
+
+// ===== GAME =====
+let currentLevel = null;
+let currentQuestion = 0;
+let levelScore = 0;
+
+function startLevel(id){
+  if(!state.gameUnlocked){document.getElementById("paywall").style.display="flex";return;}
+  currentLevel = LEVELS.find(l=>l.id===id);
+  if(!currentLevel) return;
+  currentQuestion = 0; levelScore = 0;
+  document.getElementById("gameTitle").textContent = currentLevel.icon+" "+currentLevel.name;
+  showPage("game");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  if(currentQuestion >= currentLevel.questions.length){finishLevel();return;}
+  const q = currentLevel.questions[currentQuestion];
+  document.getElementById("gameQuestionIdx").textContent = (currentQuestion+1)+"/"+currentLevel.questions.length;
+  document.getElementById("gameProgress").style.width = ((currentQuestion)/currentLevel.questions.length*100)+"%";
+  let h = '<div class="question-card"><h3>Q'+(currentQuestion+1)+"："+q.q+'</h3>'+
+    '<div class="hint">\uD83D\uDCA1 '+q.hint+'</div></div><div class="options">';
+  q.opts.forEach((o,i)=>{
+    h += '<div class="option" onclick="selectAnswer('+i+')">'+o+'</div>';
+  });
+  h += '</div><div id="qFeedback"></div>';
+  document.getElementById("gameContent").innerHTML = h;
+}
+
+function selectAnswer(idx){
+  const q = currentLevel.questions[currentQuestion];
+  document.querySelectorAll(".option").forEach((el,i)=>{
+    el.classList.add("disabled");
+    if(i===q.correct) el.classList.add("correct");
+    if(i===idx && idx!==q.correct) el.classList.add("wrong");
+  });
+  if(idx===q.correct) levelScore++;
+  let fb = '<div class="feedback '+(idx===q.correct?"good":"bad")+'">'+
+    (idx===q.correct?"\u2705 正確！":"\u274C 正確答案是：「"+q.opts[q.correct]+"」")+
+    '<span class="tip">\uD83D\uDCA1 '+q.tip+'</span></div>'+
+    '<button class="btn btn-primary btn-full" onclick="nextQuestion()">下一步</button>';
+  document.getElementById("qFeedback").innerHTML = fb;
+}
+
+function nextQuestion(){
+  currentQuestion++;
+  renderQuestion();
+}
+
+function finishLevel(){
+  state.levels[currentLevel.id] = {completed:true,score:levelScore};
+  state.score += levelScore;
+  saveState();
+  document.getElementById("gameProgress").style.width = "100%";
+  const total = currentLevel.questions.length;
+  const pct = Math.round(levelScore/total*100);
+  let ring = "bad", msg = "再加油！";
+  if(pct>=80){ring="good";msg="越南達人！"}
+  else if(pct>=50){ring="ok";msg="還不錯！"}
+  let h = '<div class="big-icon">'+(pct>=80?"\u{1F3C6}":"\u{1F389}")+'</div>'+
+    '<h2>'+(currentLevel.icon)+" 關卡完成！</h2><p>"+msg+'</p>'+
+    '<div class="score-ring '+ring+'">'+levelScore+'/'+total+'</div>'+
+    '<div style="margin-top:16px;padding:12px;background:linear-gradient(135deg,#2a1a00,#3e2a00);border:1px solid #f1c40f;border-radius:12px;text-align:center">'+
+    '<p style="font-size:12px;color:#ccc;margin-bottom:8px">\u{1F4CD} 想要更多越南推薦？</p>'+
+    '<button class="btn btn-green btn-full" onclick="buyVIP()">\u2728 \$25 USD 加入會員</button></div>'+    
+    '<div style="margin-top:16px"><button class="btn btn-success" onclick="backToHome()" style="margin-right:8px">\u{1F3E0} 返回首頁</button>'+
+    '<button class="btn btn-ghost" onclick="retryLevel()">\u{1F504} 重玩</button></div>';
+  document.getElementById("resultContent").innerHTML = h;
+  showPage("result");
+}
+
+function retryLevel(){
+  levelScore=0;currentQuestion=0;
+  renderQuestion();
+  showPage("game");
+}
+
+function backToHome(){showPage("home");}
+
+function resetProgress(){
+  if(!confirm("確定重置所有進度？")) return;
+  state = {levels:{},score:0,gameUnlocked:state.gameUnlocked};
+  LEVELS.forEach(l=>{state.levels[l.id]={completed:false,score:0}});
+  saveState();
+  renderLevels();
+}
+
+// ===== INIT =====
+if(state.gameUnlocked) document.getElementById("paywall").style.display="none";
+renderLevels();
+</script>
+</html>
